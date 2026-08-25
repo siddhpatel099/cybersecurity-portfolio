@@ -1,7 +1,6 @@
 # Siddh Patel — Cybersecurity Portfolio
 
-Two small projects built while preparing for SOC analyst internship/working-student
-roles in Germany — one demonstrating practical tooling, one demonstrating real
+Two small projects built while preparing for SOC analyst -one demonstrating practical tooling, one demonstrating real
 detection-engineering content.
 
 ## [`event-id-triage/`](./event-id-triage)
