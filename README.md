@@ -18,9 +18,7 @@ realistic false positive and explaining it, not hiding it.
 
 ## Background
 
-Built on a foundation of hands-on web/network penetration testing (VAPT internship
-at Cyber Security India) and an ongoing MSc in Computer and Systems Engineering at
-TU Ilmenau, Germany. These projects reflect the shift from offensive testing toward
+Built on a foundation of hands-on web/network penetration testing and an ongoing MSc in Computer and Systems Engineering in Germany. These projects reflect the shift from offensive testing toward
 detection and security operations.
 
 - [LinkedIn](https://www.linkedin.com/in/patel-siddh-3a87142a4/)
