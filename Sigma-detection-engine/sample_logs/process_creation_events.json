@@ -1,0 +1,66 @@
+[
+  {
+    "note": "MALICIOUS — LSASS dump via comsvcs.dll, should trigger lsass_dump.yml",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\rundll32.exe",
+    "CommandLine": "rundll32.exe C:\\windows\\system32\\comsvcs.dll, MiniDump 624 C:\\temp\\lsass.dmp full",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T02:14:07Z"
+  },
+  {
+    "note": "MALICIOUS — procdump against lsass, should trigger lsass_dump.yml",
+    "EventID": 1,
+    "Image": "C:\\Users\\Public\\procdump64.exe",
+    "CommandLine": "procdump64.exe -ma lsass.exe lsass_backup.dmp",
+    "User": "CORP\\svc_backup",
+    "Timestamp": "2026-08-24T02:16:41Z"
+  },
+  {
+    "note": "BENIGN — normal rundll32 call unrelated to lsass, should NOT trigger",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\rundll32.exe",
+    "CommandLine": "rundll32.exe shell32.dll,Control_RunDLL desk.cpl",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T09:02:11Z"
+  },
+  {
+    "note": "MALICIOUS — encoded PowerShell download cradle, should trigger suspicious_powershell.yml",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "CommandLine": "powershell.exe -nop -w hidden -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T02:15:03Z"
+  },
+  {
+    "note": "BENIGN — normal PowerShell module import, should NOT trigger",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "CommandLine": "powershell.exe -Command Import-Module ActiveDirectory",
+    "User": "CORP\\it_admin",
+    "Timestamp": "2026-08-24T10:30:00Z"
+  },
+  {
+    "note": "MALICIOUS — scheduled task created for persistence, should trigger scheduled_task_persistence.yml",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\schtasks.exe",
+    "CommandLine": "schtasks.exe /create /tn \"WindowsUpdateCheck\" /tr C:\\temp\\update.exe /sc onlogon /ru SYSTEM",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T02:18:22Z"
+  },
+  {
+    "note": "BENIGN — legitimate software installer scheduled task, should trigger (expected false positive — documented in falsepositives field)",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\schtasks.exe",
+    "CommandLine": "schtasks.exe /create /tn \"AdobeUpdater\" /tr \"C:\\Program Files\\Adobe\\Updater.exe\" /sc daily",
+    "User": "CORP\\it_admin",
+    "Timestamp": "2026-08-24T11:00:00Z"
+  },
+  {
+    "note": "BENIGN — user browsing, unrelated process, should NOT trigger any rule",
+    "EventID": 1,
+    "Image": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "CommandLine": "chrome.exe --profile-directory=Default",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T09:05:00Z"
+  }
+]

@@ -1,0 +1,32 @@
+title: LSASS Memory Dump via Known Tools or APIs
+id: 8f2c1e4a-3b6d-4e91-9a5c-1d7f6e8b2c40
+status: experimental
+description: >
+  Detects attempts to dump LSASS process memory, a common technique for
+  harvesting cached credentials (OS Credential Dumping). Flags process
+  command lines referencing known dumping utilities or the comsvcs.dll
+  MiniDump export against the lsass.exe process.
+author: Siddh Patel
+date: 2026-08-25
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_target:
+    CommandLine|contains: 'lsass'
+  selection_method:
+    CommandLine|contains:
+      - 'procdump'
+      - 'comsvcs.dll'
+      - 'MiniDump'
+      - 'rundll32'
+  condition: selection_target and selection_method
+falsepositives:
+  - Legitimate memory forensics or troubleshooting performed by authorized
+    incident responders using approved tooling.
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1003.001

@@ -1,0 +1,114 @@
+{
+  "4624": {
+    "name": "Successful Logon",
+    "category": "Logon/Logoff",
+    "why_it_matters": "The baseline event for tracking who logged on, when, and how (interactive, network, RDP, etc. via the Logon Type field). Rarely interesting alone, but essential context for every other event around it.",
+    "severity_baseline": "Low",
+    "watch_for": "Logon Type 10 (RemoteInteractive/RDP) or Type 3 (Network) from unusual source IPs, or logons at unusual hours for that account."
+  },
+  "4625": {
+    "name": "Failed Logon",
+    "category": "Logon/Logoff",
+    "why_it_matters": "A single failure is normal (typos happen). A burst of these against one account, or many accounts from one source, is a brute-force or password-spray signature.",
+    "severity_baseline": "Medium",
+    "watch_for": "High volume in a short window, especially against privileged or service accounts."
+  },
+  "4648": {
+    "name": "Logon Using Explicit Credentials",
+    "category": "Logon/Logoff",
+    "why_it_matters": "Logged when a process runs 'as a different user' (e.g. runas, or credentials embedded in a script). Legitimate for admin work, but also how lateral movement with stolen credentials looks.",
+    "severity_baseline": "Medium",
+    "watch_for": "Explicit-credential logons from workstations that shouldn't be using admin accounts."
+  },
+  "4672": {
+    "name": "Special Privileges Assigned to New Logon",
+    "category": "Privilege Use",
+    "why_it_matters": "Fires when an admin-equivalent account logs on. Useful for tracking exactly when and where privileged sessions occur.",
+    "severity_baseline": "Medium",
+    "watch_for": "Privileged logons on hosts that aren't normally administered, or outside change windows."
+  },
+  "4688": {
+    "name": "New Process Created",
+    "category": "Process Tracking",
+    "why_it_matters": "The workhorse event for process-level detection — this is what most Sigma process_creation rules match against. High volume, but essential for reconstructing what actually ran.",
+    "severity_baseline": "Low (individually) / High (in context)",
+    "watch_for": "Unusual parent-child process pairs (e.g. Word spawning PowerShell), or command lines matching known attack patterns."
+  },
+  "4697": {
+    "name": "Service Installed on the System",
+    "category": "System",
+    "why_it_matters": "New services are a classic persistence mechanism. Legitimate software installs cause this too, but it's always worth a second look on servers.",
+    "severity_baseline": "Medium",
+    "watch_for": "Services with random-looking names, unusual install paths (e.g. Temp folders), or installs outside a maintenance window."
+  },
+  "4720": {
+    "name": "User Account Created",
+    "category": "Account Management",
+    "why_it_matters": "New accounts are how attackers establish persistent access after an initial compromise, especially if quietly added to privileged groups afterward.",
+    "severity_baseline": "Medium",
+    "watch_for": "Accounts created outside normal HR/onboarding process or by non-admin accounts."
+  },
+  "4726": {
+    "name": "User Account Deleted",
+    "category": "Account Management",
+    "why_it_matters": "Can indicate legitimate offboarding, but also attacker cleanup after using a throwaway account.",
+    "severity_baseline": "Low",
+    "watch_for": "Deletion of an account shortly after it was created and used for privileged actions."
+  },
+  "4732": {
+    "name": "Member Added to Security-Enabled Local Group",
+    "category": "Account Management",
+    "why_it_matters": "Privilege escalation often ends with adding an account to Administrators or a similarly powerful group.",
+    "severity_baseline": "High",
+    "watch_for": "Any addition to Administrators/Domain Admins outside a documented change request."
+  },
+  "4738": {
+    "name": "User Account Changed",
+    "category": "Account Management",
+    "why_it_matters": "Covers changes like password-never-expires being set, or an account being unlocked — both relevant to account takeover.",
+    "severity_baseline": "Medium",
+    "watch_for": "Security-relevant attribute changes (password policy flags) rather than routine profile edits."
+  },
+  "4719": {
+    "name": "System Audit Policy Changed",
+    "category": "Policy Change",
+    "why_it_matters": "Attackers sometimes disable specific audit categories to reduce their logging footprint before acting.",
+    "severity_baseline": "High",
+    "watch_for": "Any unscheduled audit policy change, especially disabling logon or process-tracking auditing."
+  },
+  "1102": {
+    "name": "The Audit Log Was Cleared",
+    "category": "Anti-Forensics",
+    "why_it_matters": "One of the strongest single-event red flags in Windows logging. Legitimate log maintenance is rare and usually scheduled; this is a classic step to cover tracks after an intrusion.",
+    "severity_baseline": "High",
+    "watch_for": "Always investigate — correlate with what activity happened immediately before the clear."
+  },
+  "4104": {
+    "name": "PowerShell Script Block Logging",
+    "category": "Process Tracking",
+    "why_it_matters": "Captures the actual PowerShell code executed, including deobfuscated content — extremely valuable for catching encoded/obfuscated attacker scripts that command-line logging alone would miss.",
+    "severity_baseline": "Medium",
+    "watch_for": "Script blocks containing download cradles, encoded commands, or AMSI-bypass patterns."
+  },
+  "7045": {
+    "name": "A New Service Was Installed (System log)",
+    "category": "System",
+    "why_it_matters": "The System-log counterpart to 4697 — logged even when Security-log service-creation auditing isn't enabled, so it's a useful fallback detection source.",
+    "severity_baseline": "Medium",
+    "watch_for": "Same as 4697 — unusual names, paths, or timing."
+  },
+  "4776": {
+    "name": "Domain Controller Attempted to Validate Credentials",
+    "category": "Account Logon",
+    "why_it_matters": "NTLM authentication attempts against a DC. Repeated failures here are a sign of password-guessing against domain accounts specifically.",
+    "severity_baseline": "Medium",
+    "watch_for": "High failure volume against one or more domain accounts in a short window."
+  },
+  "4964": {
+    "name": "Special Groups Have Been Assigned to a New Logon",
+    "category": "Logon/Logoff",
+    "why_it_matters": "Fires when an account in a 'Special Groups' watchlist (configured by the admin, typically privileged groups) logs on — a tunable early-warning signal for privileged-account activity.",
+    "severity_baseline": "Medium",
+    "watch_for": "Only useful if Special Groups is actually configured — check this is enabled in environments you monitor."
+  }
+}
