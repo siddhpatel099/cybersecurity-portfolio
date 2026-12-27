@@ -9,7 +9,7 @@ Event IDs and produces a prioritized report explaining what each one means, why
 it matters, and what to check first. A curated reference (16 key event types)
 turned into an active triage tool rather than a static cheat sheet.
 
-## [`sigma-detection-engine/`](./sigma-detection-engine)
+## [`Sigma-detection-engine/`](./Sigma-detection-engine)
 **Sigma Detection Rules + Custom Validator** — three real Sigma-format detection
 rules (LSASS credential dumping, suspicious PowerShell execution, scheduled-task
 persistence) mapped to MITRE ATT&CK, plus a self-built Python engine that parses

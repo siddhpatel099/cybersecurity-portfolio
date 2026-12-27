@@ -4,111 +4,248 @@
     "category": "Logon/Logoff",
     "why_it_matters": "The baseline event for tracking who logged on, when, and how (interactive, network, RDP, etc. via the Logon Type field). Rarely interesting alone, but essential context for every other event around it.",
     "severity_baseline": "Low",
-    "watch_for": "Logon Type 10 (RemoteInteractive/RDP) or Type 3 (Network) from unusual source IPs, or logons at unusual hours for that account."
+    "watch_for": "Logon Type 10 (RemoteInteractive/RDP) or Type 3 (Network) from unusual source IPs, or logons at unusual hours for that account.",
+    "attack": [
+      {
+        "id": "T1078",
+        "name": "Valid Accounts",
+        "tactic": "Initial Access / Persistence / Privilege Escalation / Defense Evasion",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Normal user and service logons, scheduled jobs, backup agents."
   },
   "4625": {
     "name": "Failed Logon",
     "category": "Logon/Logoff",
     "why_it_matters": "A single failure is normal (typos happen). A burst of these against one account, or many accounts from one source, is a brute-force or password-spray signature.",
     "severity_baseline": "Medium",
-    "watch_for": "High volume in a short window, especially against privileged or service accounts."
+    "watch_for": "High volume in a short window, especially against privileged or service accounts.",
+    "attack": [
+      {
+        "id": "T1110",
+        "name": "Brute Force (.001 guessing, .003 spraying)",
+        "tactic": "Credential Access",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Mistyped passwords, expired service-account credentials, stale mapped drives."
   },
   "4648": {
     "name": "Logon Using Explicit Credentials",
     "category": "Logon/Logoff",
     "why_it_matters": "Logged when a process runs 'as a different user' (e.g. runas, or credentials embedded in a script). Legitimate for admin work, but also how lateral movement with stolen credentials looks.",
     "severity_baseline": "Medium",
-    "watch_for": "Explicit-credential logons from workstations that shouldn't be using admin accounts."
+    "watch_for": "Explicit-credential logons from workstations that shouldn't be using admin accounts.",
+    "attack": [
+      {
+        "id": "T1078",
+        "name": "Valid Accounts",
+        "tactic": "Initial Access / Persistence / Privilege Escalation / Defense Evasion",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "runas, scheduled tasks with stored credentials, admin tooling."
   },
   "4672": {
     "name": "Special Privileges Assigned to New Logon",
     "category": "Privilege Use",
     "why_it_matters": "Fires when an admin-equivalent account logs on. Useful for tracking exactly when and where privileged sessions occur.",
     "severity_baseline": "Medium",
-    "watch_for": "Privileged logons on hosts that aren't normally administered, or outside change windows."
+    "watch_for": "Privileged logons on hosts that aren't normally administered, or outside change windows.",
+    "attack": [
+      {
+        "id": "T1078",
+        "name": "Valid Accounts",
+        "tactic": "Initial Access / Persistence / Privilege Escalation / Defense Evasion",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Any admin or service logon, including backup and monitoring accounts."
   },
   "4688": {
     "name": "New Process Created",
     "category": "Process Tracking",
     "why_it_matters": "The workhorse event for process-level detection — this is what most Sigma process_creation rules match against. High volume, but essential for reconstructing what actually ran.",
     "severity_baseline": "Low (individually) / High (in context)",
-    "watch_for": "Unusual parent-child process pairs (e.g. Word spawning PowerShell), or command lines matching known attack patterns."
+    "watch_for": "Unusual parent-child process pairs (e.g. Word spawning PowerShell), or command lines matching known attack patterns.",
+    "attack": [
+      {
+        "id": "T1059",
+        "name": "Command and Scripting Interpreter",
+        "tactic": "Execution",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Nearly everything: installers, scripts, updaters. Only the command line and parent process make it suspicious."
   },
   "4697": {
     "name": "Service Installed on the System",
     "category": "System",
     "why_it_matters": "New services are a classic persistence mechanism. Legitimate software installs cause this too, but it's always worth a second look on servers.",
     "severity_baseline": "Medium",
-    "watch_for": "Services with random-looking names, unusual install paths (e.g. Temp folders), or installs outside a maintenance window."
+    "watch_for": "Services with random-looking names, unusual install paths (e.g. Temp folders), or installs outside a maintenance window.",
+    "attack": [
+      {
+        "id": "T1543.003",
+        "name": "Create or Modify System Process: Windows Service",
+        "tactic": "Persistence / Privilege Escalation",
+        "fit": "direct"
+      }
+    ],
+    "benign_causes": "Software installers, driver and agent installs, patching."
   },
   "4720": {
     "name": "User Account Created",
     "category": "Account Management",
     "why_it_matters": "New accounts are how attackers establish persistent access after an initial compromise, especially if quietly added to privileged groups afterward.",
     "severity_baseline": "Medium",
-    "watch_for": "Accounts created outside normal HR/onboarding process or by non-admin accounts."
+    "watch_for": "Accounts created outside normal HR/onboarding process or by non-admin accounts.",
+    "attack": [
+      {
+        "id": "T1136.001",
+        "name": "Create Account: Local Account",
+        "tactic": "Persistence",
+        "fit": "direct"
+      }
+    ],
+    "benign_causes": "Onboarding, helpdesk provisioning, imaging scripts."
   },
   "4726": {
     "name": "User Account Deleted",
     "category": "Account Management",
     "why_it_matters": "Can indicate legitimate offboarding, but also attacker cleanup after using a throwaway account.",
     "severity_baseline": "Low",
-    "watch_for": "Deletion of an account shortly after it was created and used for privileged actions."
+    "watch_for": "Deletion of an account shortly after it was created and used for privileged actions.",
+    "attack": [],
+    "benign_causes": "Offboarding and cleanup of test accounts. No clean ATT&CK mapping: T1531 applies only if accounts are deleted to lock users out."
   },
   "4732": {
     "name": "Member Added to Security-Enabled Local Group",
     "category": "Account Management",
     "why_it_matters": "Privilege escalation often ends with adding an account to Administrators or a similarly powerful group.",
     "severity_baseline": "High",
-    "watch_for": "Any addition to Administrators/Domain Admins outside a documented change request."
+    "watch_for": "Any addition to Administrators/Domain Admins outside a documented change request.",
+    "attack": [
+      {
+        "id": "T1098",
+        "name": "Account Manipulation",
+        "tactic": "Persistence / Privilege Escalation",
+        "fit": "direct"
+      }
+    ],
+    "benign_causes": "Approved admin changes, installers adding service accounts to local groups."
   },
   "4738": {
     "name": "User Account Changed",
     "category": "Account Management",
     "why_it_matters": "Covers changes like password-never-expires being set, or an account being unlocked — both relevant to account takeover.",
     "severity_baseline": "Medium",
-    "watch_for": "Security-relevant attribute changes (password policy flags) rather than routine profile edits."
+    "watch_for": "Security-relevant attribute changes (password policy flags) rather than routine profile edits.",
+    "attack": [
+      {
+        "id": "T1098",
+        "name": "Account Manipulation",
+        "tactic": "Persistence / Privilege Escalation",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Routine admin edits, password resets, unlocks."
   },
   "4719": {
     "name": "System Audit Policy Changed",
     "category": "Policy Change",
     "why_it_matters": "Attackers sometimes disable specific audit categories to reduce their logging footprint before acting.",
     "severity_baseline": "High",
-    "watch_for": "Any unscheduled audit policy change, especially disabling logon or process-tracking auditing."
+    "watch_for": "Any unscheduled audit policy change, especially disabling logon or process-tracking auditing.",
+    "attack": [
+      {
+        "id": "T1562.002",
+        "name": "Impair Defenses: Disable Windows Event Logging",
+        "tactic": "Defense Evasion",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Approved Group Policy changes, security baselines being applied."
   },
   "1102": {
     "name": "The Audit Log Was Cleared",
     "category": "Anti-Forensics",
     "why_it_matters": "One of the strongest single-event red flags in Windows logging. Legitimate log maintenance is rare and usually scheduled; this is a classic step to cover tracks after an intrusion.",
     "severity_baseline": "High",
-    "watch_for": "Always investigate — correlate with what activity happened immediately before the clear."
+    "watch_for": "Always investigate — correlate with what activity happened immediately before the clear.",
+    "attack": [
+      {
+        "id": "T1070.001",
+        "name": "Indicator Removal: Clear Windows Event Logs",
+        "tactic": "Defense Evasion",
+        "fit": "direct"
+      }
+    ],
+    "benign_causes": "Rare planned log maintenance or machine imaging. Check the change record."
   },
   "4104": {
     "name": "PowerShell Script Block Logging",
     "category": "Process Tracking",
     "why_it_matters": "Captures the actual PowerShell code executed, including deobfuscated content — extremely valuable for catching encoded/obfuscated attacker scripts that command-line logging alone would miss.",
     "severity_baseline": "Medium",
-    "watch_for": "Script blocks containing download cradles, encoded commands, or AMSI-bypass patterns."
+    "watch_for": "Script blocks containing download cradles, encoded commands, or AMSI-bypass patterns.",
+    "attack": [
+      {
+        "id": "T1059.001",
+        "name": "Command and Scripting Interpreter: PowerShell",
+        "tactic": "Execution",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Admin scripts, management agents, deployment tools."
   },
   "7045": {
     "name": "A New Service Was Installed (System log)",
     "category": "System",
     "why_it_matters": "The System-log counterpart to 4697 — logged even when Security-log service-creation auditing isn't enabled, so it's a useful fallback detection source.",
     "severity_baseline": "Medium",
-    "watch_for": "Same as 4697 — unusual names, paths, or timing."
+    "watch_for": "Same as 4697 — unusual names, paths, or timing.",
+    "attack": [
+      {
+        "id": "T1543.003",
+        "name": "Create or Modify System Process: Windows Service",
+        "tactic": "Persistence / Privilege Escalation",
+        "fit": "direct"
+      }
+    ],
+    "benign_causes": "Same as 4697."
   },
   "4776": {
     "name": "Domain Controller Attempted to Validate Credentials",
     "category": "Account Logon",
     "why_it_matters": "NTLM authentication attempts against a DC. Repeated failures here are a sign of password-guessing against domain accounts specifically.",
     "severity_baseline": "Medium",
-    "watch_for": "High failure volume against one or more domain accounts in a short window."
+    "watch_for": "High failure volume against one or more domain accounts in a short window.",
+    "attack": [
+      {
+        "id": "T1110",
+        "name": "Brute Force (.001 guessing, .003 spraying)",
+        "tactic": "Credential Access",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Mistyped passwords, stale credentials, legacy NTLM applications."
   },
   "4964": {
     "name": "Special Groups Have Been Assigned to a New Logon",
     "category": "Logon/Logoff",
     "why_it_matters": "Fires when an account in a 'Special Groups' watchlist (configured by the admin, typically privileged groups) logs on — a tunable early-warning signal for privileged-account activity.",
     "severity_baseline": "Medium",
-    "watch_for": "Only useful if Special Groups is actually configured — check this is enabled in environments you monitor."
+    "watch_for": "Only useful if Special Groups is actually configured — check this is enabled in environments you monitor.",
+    "attack": [
+      {
+        "id": "T1078",
+        "name": "Valid Accounts",
+        "tactic": "Initial Access / Persistence / Privilege Escalation / Defense Evasion",
+        "fit": "contextual"
+      }
+    ],
+    "benign_causes": "Planned admin logons from accounts in the configured Special Groups list."
   }
 }
