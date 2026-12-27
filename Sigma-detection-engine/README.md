@@ -9,10 +9,10 @@ realistic benign activity.
 
 Sigma (https://github.com/SigmaHQ/sigma) is the industry-standard, SIEM-agnostic
 format for writing detection logic — the same rules convert into Splunk SPL,
-Elastic queries, or Microsoft Sentinel KQL. Real SOC job postings consistently
-ask for exactly this: understanding of attacker TTPs mapped to MITRE ATT&CK,
-SIEM detection content, and — critically — the ability to reason about
-**false-positive rate and coverage gaps**, not just write a rule that "works."
+Elastic queries, or Microsoft Sentinel KQL. Detection engineering in a SOC
+involves understanding attacker TTPs mapped to MITRE ATT&CK, writing SIEM
+detection content, and — critically — reasoning about
+**false-positive rate and coverage gaps**, not just writing a rule that "works."
 
 Rather than using the official `pySigma` conversion library, I built my own
 evaluator engine from the Sigma spec by hand: it parses the YAML rule structure,
