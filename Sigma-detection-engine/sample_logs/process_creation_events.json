@@ -1,6 +1,6 @@
 [
   {
-    "note": "MALICIOUS — LSASS dump via comsvcs.dll, should trigger lsass_dump.yml",
+    "note": "MALICIOUS \u2014 LSASS dump via comsvcs.dll, should trigger lsass_dump.yml",
     "EventID": 1,
     "Image": "C:\\Windows\\System32\\rundll32.exe",
     "CommandLine": "rundll32.exe C:\\windows\\system32\\comsvcs.dll, MiniDump 624 C:\\temp\\lsass.dmp full",
@@ -8,7 +8,7 @@
     "Timestamp": "2026-08-24T02:14:07Z"
   },
   {
-    "note": "MALICIOUS — procdump against lsass, should trigger lsass_dump.yml",
+    "note": "MALICIOUS \u2014 procdump against lsass, should trigger lsass_dump.yml",
     "EventID": 1,
     "Image": "C:\\Users\\Public\\procdump64.exe",
     "CommandLine": "procdump64.exe -ma lsass.exe lsass_backup.dmp",
@@ -16,7 +16,7 @@
     "Timestamp": "2026-08-24T02:16:41Z"
   },
   {
-    "note": "BENIGN — normal rundll32 call unrelated to lsass, should NOT trigger",
+    "note": "BENIGN \u2014 normal rundll32 call unrelated to lsass, should NOT trigger",
     "EventID": 1,
     "Image": "C:\\Windows\\System32\\rundll32.exe",
     "CommandLine": "rundll32.exe shell32.dll,Control_RunDLL desk.cpl",
@@ -24,7 +24,7 @@
     "Timestamp": "2026-08-24T09:02:11Z"
   },
   {
-    "note": "MALICIOUS — encoded PowerShell download cradle, should trigger suspicious_powershell.yml",
+    "note": "MALICIOUS \u2014 encoded PowerShell download cradle, should trigger suspicious_powershell.yml",
     "EventID": 1,
     "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
     "CommandLine": "powershell.exe -nop -w hidden -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA",
@@ -32,7 +32,7 @@
     "Timestamp": "2026-08-24T02:15:03Z"
   },
   {
-    "note": "BENIGN — normal PowerShell module import, should NOT trigger",
+    "note": "BENIGN \u2014 normal PowerShell module import, should NOT trigger",
     "EventID": 1,
     "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
     "CommandLine": "powershell.exe -Command Import-Module ActiveDirectory",
@@ -40,7 +40,7 @@
     "Timestamp": "2026-08-24T10:30:00Z"
   },
   {
-    "note": "MALICIOUS — scheduled task created for persistence, should trigger scheduled_task_persistence.yml",
+    "note": "MALICIOUS \u2014 scheduled task created for persistence, should trigger scheduled_task_persistence.yml",
     "EventID": 1,
     "Image": "C:\\Windows\\System32\\schtasks.exe",
     "CommandLine": "schtasks.exe /create /tn \"WindowsUpdateCheck\" /tr C:\\temp\\update.exe /sc onlogon /ru SYSTEM",
@@ -48,7 +48,7 @@
     "Timestamp": "2026-08-24T02:18:22Z"
   },
   {
-    "note": "BENIGN — legitimate software installer scheduled task, should trigger (expected false positive — documented in falsepositives field)",
+    "note": "BENIGN \u2014 legitimate software installer scheduled task, should trigger (expected false positive \u2014 documented in falsepositives field)",
     "EventID": 1,
     "Image": "C:\\Windows\\System32\\schtasks.exe",
     "CommandLine": "schtasks.exe /create /tn \"AdobeUpdater\" /tr \"C:\\Program Files\\Adobe\\Updater.exe\" /sc daily",
@@ -56,11 +56,46 @@
     "Timestamp": "2026-08-24T11:00:00Z"
   },
   {
-    "note": "BENIGN — user browsing, unrelated process, should NOT trigger any rule",
+    "note": "BENIGN \u2014 user browsing, unrelated process, should NOT trigger any rule",
     "EventID": 1,
     "Image": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "CommandLine": "chrome.exe --profile-directory=Default",
     "User": "CORP\\jdoe",
     "Timestamp": "2026-08-24T09:05:00Z"
+  },
+  {
+    "note": "MALICIOUS \u2014 LSASS dump via comsvcs.dll using a process ID and an innocuous output name (no 'lsass' in the command line), should trigger lsass_dump.yml",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\rundll32.exe",
+    "CommandLine": "rundll32.exe C:\\windows\\system32\\comsvcs.dll, #24 624 C:\\Users\\Public\\x.dmp full",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T02:18:30Z"
+  },
+  {
+    "note": "MALICIOUS \u2014 untrusted binary opens a handle to lsass.exe with full access (Sysmon Event 10), should trigger lsass_process_access.yml",
+    "EventID": 10,
+    "SourceImage": "C:\\Users\\Public\\tool.exe",
+    "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+    "GrantedAccess": "0x1fffff",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T02:19:02Z"
+  },
+  {
+    "note": "BENIGN \u2014 Microsoft Defender scanning lsass.exe, excluded by the known-good source filter, should NOT trigger",
+    "EventID": 10,
+    "SourceImage": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.2301.6-0\\MsMpEng.exe",
+    "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+    "GrantedAccess": "0x1410",
+    "User": "NT AUTHORITY\\SYSTEM",
+    "Timestamp": "2026-08-24T09:15:40Z"
+  },
+  {
+    "note": "BENIGN \u2014 process access to a different target (explorer.exe), should NOT trigger",
+    "EventID": 10,
+    "SourceImage": "C:\\Users\\Public\\tool.exe",
+    "TargetImage": "C:\\Windows\\explorer.exe",
+    "GrantedAccess": "0x1fffff",
+    "User": "CORP\\jdoe",
+    "Timestamp": "2026-08-24T09:20:00Z"
   }
 ]

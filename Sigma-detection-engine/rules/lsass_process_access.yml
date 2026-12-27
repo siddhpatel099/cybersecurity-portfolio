@@ -1,0 +1,40 @@
+title: Suspicious Process Access to LSASS
+id: 6b3d0f27-5c18-4a2e-8e74-2a9c1f0d4b65
+status: experimental
+description: >
+  Detects a process opening a handle to lsass.exe with access rights that
+  allow reading its memory (Sysmon Event ID 10, ProcessAccess). Unlike a
+  command-line rule, this does not depend on how the tool was invoked or
+  what the dump file is called. Known-good sources are excluded.
+author: Siddh Patel
+date: 2026-12-27
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection_target:
+    TargetImage|endswith: '\lsass.exe'
+  selection_access:
+    GrantedAccess:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+  filter_known_good:
+    SourceImage|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\ProgramData\Microsoft\Windows Defender\'
+  condition: selection_target and selection_access and not filter_known_good
+falsepositives:
+  - Endpoint security and backup agents that read LSASS memory. Build the
+    exclusion list from your own environment's baseline before alerting;
+    the filter here is a minimal example, not a complete allow-list.
+  - Anything running from the excluded folders is also excluded, so an
+    attacker who places a tool there would not be seen.
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1003.001
